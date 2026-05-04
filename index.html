@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Cloud Humam Indonesia</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+
+    <style>
+      :root {
+        --bg-body: #f0f2f5;
+        --bg-card: #ffffff;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border-color: #e5e7eb;
+      }
+
+      .dark-mode {
+        --bg-body: #0f172a;
+        --bg-card: #1e293b;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border-color: #334155;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg-body);
+        color: var(--text-main);
+        transition: 0.3s;
+      }
+
+      .header {
+        background-color: var(--bg-card);
+        padding: 30px 15px;
+        position: relative;
+        border-bottom: 1px solid var(--border-color);
+        text-align: center;
+      }
+      .header h2 {
+        font-weight: 800;
+        color: var(--text-main);
+        text-transform: uppercase;
+        font-size: 1.5rem;
+        margin: 0;
+      }
+      .header p {
+        color: var(--text-muted) !important;
+        margin-top: 5px;
+        font-size: 0.9rem;
+      }
+
+      .dark-mode-toggle {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        border-radius: 12px;
+        width: 45px;
+        height: 45px;
+        z-index: 100;
+      }
+
+      .filter-section {
+        background-color: var(--bg-card);
+        padding: 20px;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .table-wrapper {
+        width: 100%;
+        max-height: 70vh;
+        overflow: auto;
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+      }
+
+      table {
+        min-width: max-content;
+        font-size: 13px;
+        color: var(--text-main) !important;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      th,
+      td {
+        white-space: nowrap;
+        padding: 12px 20px !important;
+        vertical-align: middle;
+      }
+
+      th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: var(--bg-body) !important;
+        color: var(--text-muted) !important;
+        font-size: 11px;
+        text-transform: uppercase;
+        border-bottom: 2px solid var(--border-color) !important;
+        box-shadow: inset 0 -1px 0 var(--border-color);
+      }
+
+      .dark-mode td {
+        background-color: var(--bg-card) !important;
+        color: #cbd5e1 !important;
+        border-color: var(--border-color) !important;
+      }
+      .dark-mode .table-striped > tbody > tr:nth-of-type(odd) > * {
+        background-color: rgba(255, 255, 255, 0.02) !important;
+      }
+
+      /* 🔥 PERBAIKAN DARK MODE MODAL */
+      .dark-mode .modal-content {
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+        border: 1px solid #334155;
+      }
+      .dark-mode .modal-header,
+      .dark-mode .modal-footer {
+        border-color: #334155 !important;
+      }
+      .dark-mode .modal-title,
+      .dark-mode .form-label {
+        color: #f8fafc !important;
+      }
+
+      .dark-mode .form-control,
+      .dark-mode .form-select,
+      .dark-mode .input-group-text {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        border-color: #475569 !important;
+      }
+      .dark-mode .form-control::placeholder {
+        color: #94a3b8 !important;
+      }
+      .dark-mode .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+      }
+
+      .badge {
+        display: block;
+        width: 100px;
+        text-align: center;
+        font-size: 10px;
+        padding: 6px 0;
+        border-radius: 6px;
+        margin: auto;
+      }
+      .badge-success {
+        background: #10b981 !important;
+        color: #fff !important;
+      }
+      .badge-danger {
+        background: #ef4444 !important;
+        color: #fff !important;
+      }
+      .badge-primary {
+        background: #3b82f6 !important;
+        color: #fff !important;
+      }
+      .badge-warning {
+        background: #f59e0b !important;
+        color: #fff !important;
+      }
+
+      #loader {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        flex-direction: column;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-3 fw-bold">Sinkronisasi Cloud...</p>
+    </div>
+
+    <div class="header shadow-sm">
+      <button class="btn btn-outline-dark dark-mode-toggle" onclick="toggleDarkMode()" id="btnTheme">
+        <i class="bi bi-moon-fill" id="themeIcon"></i>
+      </button>
+      <h2>
+        Dashboard Manajemen Peserta Pelatihan & Sertifikasi <br />
+        PT. Humam Indonesia Manajemen
+      </h2>
+      <p>Data terbaru diletakkan pada urutan nomor 1</p>
+    </div>
+
+    <div class="filter-section shadow-sm">
+      <div class="container-fluid">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-3">
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text" id="filterNama" class="form-control" placeholder="Cari nama peserta..." onkeyup="changePage(1)" />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <select id="filterBayar" class="form-select" onchange="changePage(1)">
+              <option value="">Status Bayar (Semua)</option>
+              <option value="Lunas">Lunas</option>
+              <option value="Belum">Belum</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select id="filterUjian" class="form-select" onchange="changePage(1)">
+              <option value="">Status Ujian (Semua)</option>
+              <option value="Sudah">Sudah Ujian</option>
+              <option value="Belum">Belum Ujian</option>
+            </select>
+          </div>
+
+          <!-- TOMBOL PINDAH KE SINI -->
+          <div class="col-md-2">
+            <button class="btn btn-primary w-100 fw-bold" onclick="openAddModal()"><i class="bi bi-plus-lg me-1"></i> Tambah</button>
+          </div>
+
+          <div class="col-md-3 d-flex justify-content-end align-items-center">
+            <div class="me-3 small fw-bold" id="pageInfo">Hal 1 dari 1</div>
+            <nav>
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item">
+                  <button class="page-link" onclick="prevPage()"><i class="bi bi-chevron-left"></i></button>
+                </li>
+                <li class="page-item">
+                  <button class="page-link" onclick="nextPage()"><i class="bi bi-chevron-right"></i></button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="table table-striped table-hover mb-0">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>Instansi</th>
+            <th>Pelatihan</th>
+            <th>Tanggal Pelatihan</th>
+            <th>HP</th>
+            <th>Email</th>
+            <th>Pembayaran</th>
+            <th>Invoice</th>
+            <th>Kuitansi</th>
+            <th>Status Ujian</th>
+            <th>Tgl Ujian</th>
+            <th>E-Sertifikat</th>
+            <th>BNSP / Internasional</th>
+            <th>Kirim ke peserta</th>
+            <th>Tgl Kirim</th>
+            <th class="text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="modal fade" id="modalForm">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 450px">
+        <div class="modal-content shadow-lg">
+          <div class="modal-header border-0 pb-0">
+            <h5 class="fw-bold" id="modalTitle">Data Peserta</h5>
+            <button class="btn-close" data-bs-dismiss="modal" onclick="closeModal()"></button>
+          </div>
+          <div class="modal-body">
+            <form id="formPeserta" class="row g-3">
+              <div class="col-12"><label class="form-label small fw-bold">Nama Lengkap</label><input name="nama" class="form-control" required /></div>
+              <div class="col-12"><label class="form-label small fw-bold">Instansi</label><input name="instansi" class="form-control" /></div>
+              <div class="col-12"><label class="form-label small fw-bold">Nama Pelatihan</label><input name="pelatihan" class="form-control" /></div>
+              <div class="col-6"><label class="form-label small fw-bold">Tgl Mulai</label><input type="date" name="mulai" class="form-control" /></div>
+              <div class="col-6"><label class="form-label small fw-bold">Tgl Selesai</label><input type="date" name="selesai" class="form-control" /></div>
+              <div class="col-6"><label class="form-label small fw-bold">WhatsApp</label><input name="hp" class="form-control" /></div>
+              <div class="col-6"><label class="form-label small fw-bold">Email</label><input name="email" class="form-control" /></div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">Status Pembayaran</label>
+                <select name="bayar" class="form-select">
+                  <option value="Belum">Belum</option>
+                  <option value="Lunas">Lunas</option>
+                </select>
+              </div>
+              <div class="col-6"><label class="form-label small fw-bold">Invoice</label><input name="invoice" class="form-control" /></div>
+              <div class="col-6"><label class="form-label small fw-bold">Kuitansi</label><input name="kuitansi" class="form-control" /></div>
+              <div class="col-12"><label class="form-label small fw-bold">Tanggal Ujian</label><input type="date" name="tglUjian" class="form-control" /></div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">E-Sertifikat</label>
+                <select name="esertifikat" class="form-select">
+                  <option value="Belum">Belum</option>
+                  <option value="Sudah">Sudah</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">BNSP/Internasional</label>
+                <select name="bnsp" class="form-select">
+                  <option value="Tidak Ada">Tidak Ada</option>
+                  <option value="Ada">Ada</option>
+                </select>
+              </div>
+              <div class="col-12"><label class="form-label small fw-bold">Tanggal Kirim</label><input type="date" name="tglKirim" class="form-control" /></div>
+            </form>
+          </div>
+          <div class="modal-footer border-0">
+            <button class="btn btn-light" data-bs-dismiss="modal" onclick="closeModal()">Batal</button>
+            <button class="btn btn-primary px-4" onclick="saveData()">Simpan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbybPw6ObAxDAJ0Yr1827Rl8IXApUx25E05_67Y_Z3qhM_1yhTCJ3YHcewYq5MjriK_jDg/exec";
+
+      let data = [];
+      let filteredData = [];
+      let currentEditId = "";
+      const recordsPerPage = 50;
+      let currentPage = 1;
+      const bootstrapModal = new bootstrap.Modal(document.getElementById("modalForm"));
+
+      function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+        const icon = document.getElementById("themeIcon");
+        const btn = document.getElementById("btnTheme");
+        if (document.body.classList.contains("dark-mode")) {
+          icon.classList.replace("bi-moon-fill", "bi-lightbulb-fill");
+          btn.classList.replace("btn-outline-dark", "btn-outline-light");
+        } else {
+          icon.classList.replace("bi-lightbulb-fill", "bi-moon-fill");
+          btn.classList.replace("btn-outline-light", "btn-outline-dark");
+        }
+      }
+
+      function showLoader(show) {
+        document.getElementById("loader").style.display = show ? "flex" : "none";
+      }
+
+      async function fetchData() {
+        showLoader(true);
+        try {
+          const response = await fetch(SCRIPT_URL);
+          let raw = await response.json();
+          data = raw.reverse();
+          changePage(1);
+        } catch (e) {
+          console.error(e);
+        }
+        showLoader(false);
+      }
+
+      function changePage(page) {
+        currentPage = page;
+        render();
+      }
+      function prevPage() {
+        if (currentPage > 1) {
+          currentPage--;
+          render();
+        }
+      }
+      function nextPage() {
+        if (currentPage < Math.ceil(filteredData.length / recordsPerPage)) {
+          currentPage++;
+          render();
+        }
+      }
+
+      function formatDateForInput(d) {
+        if (!d || d === "-") return "";
+        let x = new Date(d);
+        if (isNaN(x.getTime())) return "";
+        let year = x.getFullYear();
+        let month = ("0" + (x.getMonth() + 1)).slice(-2);
+        let day = ("0" + x.getDate()).slice(-2);
+        return `${year}-${month}-${day}`;
+      }
+
+      async function saveData() {
+        const form = document.getElementById("formPeserta");
+        const formData = new FormData(form);
+        const obj = Object.fromEntries(formData.entries());
+        obj.action = currentEditId ? "edit" : "add";
+        if (currentEditId) obj.rowId = currentEditId;
+
+        showLoader(true);
+        try {
+          const response = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(obj) });
+          const res = await response.json();
+          if (res.result === "success") {
+            bootstrapModal.hide();
+            currentEditId = "";
+            form.reset();
+            await fetchData();
+          }
+        } catch (e) {
+          alert("Gagal menyimpan.");
+        }
+        showLoader(false);
+      }
+
+      async function hapusData(id, nama) {
+        if (!confirm(`Hapus data ${nama}?`)) return;
+        showLoader(true);
+        try {
+          const response = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "delete", rowId: String(id) }) });
+          const res = await response.json();
+          if (res.result === "success") await fetchData();
+        } catch (e) {
+          alert("Gagal menghapus.");
+        }
+        showLoader(false);
+      }
+
+      function openAddModal() {
+        currentEditId = "";
+        document.getElementById("formPeserta").reset();
+        document.getElementById("modalTitle").innerText = "Tambah Peserta Baru";
+        bootstrapModal.show();
+      }
+
+      function closeModal() {
+        currentEditId = "";
+        document.getElementById("formPeserta").reset();
+      }
+
+      function editDataByRowId(rowId) {
+        const d = data.find((item) => String(item.rowId) === String(rowId));
+        if (!d) return;
+        currentEditId = String(d.rowId);
+        document.getElementById("modalTitle").innerText = "Edit Data Peserta";
+        const form = document.getElementById("formPeserta");
+        form.reset();
+        Object.keys(d).forEach((key) => {
+          if (form.elements[key]) {
+            if (["mulai", "selesai", "tglUjian", "tglKirim"].includes(key)) {
+              form.elements[key].value = formatDateForInput(d[key]);
+            } else {
+              form.elements[key].value = d[key];
+            }
+          }
+        });
+        bootstrapModal.show();
+      }
+
+      function statusUjian(tgl) {
+        if (!tgl || tgl === "-") return "Belum";
+        return new Date(tgl) < new Date() ? "Sudah" : "Belum";
+      }
+
+      function formatDate(d) {
+        if (!d || d === "-") return "-";
+        let x = new Date(d);
+        if (isNaN(x.getTime())) return d;
+        return x.getDate().toString().padStart(2, "0") + "-" + (x.getMonth() + 1).toString().padStart(2, "0") + "-" + x.getFullYear();
+      }
+
+      function render() {
+        const body = document.getElementById("tableBody");
+        const fNama = document.getElementById("filterNama").value.toLowerCase();
+        const fBayar = document.getElementById("filterBayar").value;
+        const fUjian = document.getElementById("filterUjian").value;
+
+        filteredData = data.filter((d) => {
+          let ujianStatus = statusUjian(d.tglUjian);
+          return d.nama.toLowerCase().includes(fNama) && (fBayar === "" || d.bayar === fBayar) && (fUjian === "" || ujianStatus === fUjian);
+        });
+
+        let start = (currentPage - 1) * recordsPerPage;
+        let paginatedItems = filteredData.slice(start, start + recordsPerPage);
+        document.getElementById("pageInfo").innerText = `Hal ${currentPage} dari ${Math.ceil(filteredData.length / recordsPerPage) || 1}`;
+
+        body.innerHTML = "";
+        paginatedItems.forEach((d, index) => {
+          let ujianStatus = statusUjian(d.tglUjian);
+          body.innerHTML += `
+            <tr>
+              <td class="text-secondary fw-bold">${start + index + 1}</td>
+              <td class="fw-bold text-primary">${d.nama}</td>
+              <td>${d.instansi}</td>
+              <td>${d.pelatihan}</td>
+              <td>${formatDate(d.mulai)} s/d ${formatDate(d.selesai)}</td>
+              <td>${d.hp}</td>
+              <td>${d.email}</td>
+              <td><span class="badge ${d.bayar == "Lunas" ? "badge-success" : "badge-danger"}">${d.bayar}</span></td>
+              <td>${d.invoice}</td>
+              <td>${d.kuitansi}</td>
+              <td><span class="badge ${ujianStatus == "Sudah" ? "badge-primary" : "badge-warning"}">${ujianStatus}</span></td>
+              <td>${formatDate(d.tglUjian)}</td>
+              <td><span class="badge ${d.esertifikat == "Sudah" ? "badge-success" : "badge-danger"}">${d.esertifikat}</span></td>
+              <td><span class="badge ${d.bnsp == "Ada" ? "badge-success" : "badge-danger"}">${d.bnsp}</span></td>
+              <td><span class="badge ${d.tglKirim ? "badge-primary" : "badge-warning"}">${d.tglKirim ? "Sudah" : "Belum"}</span></td>
+              <td>${formatDate(d.tglKirim)}</td>
+              <td class="text-center">
+                <button class="btn btn-light btn-sm border me-1" onclick="editDataByRowId('${d.rowId}')"><i class="bi bi-pencil text-warning"></i></button>
+                <button class="btn btn-light btn-sm border" onclick="hapusData('${d.rowId}', '${d.nama}')"><i class="bi bi-trash text-danger"></i></button>
+              </td>
+            </tr>`;
+        });
+      }
+      fetchData();
+    </script>
+  </body>
+</html>
